@@ -1,1547 +1,494 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>حجز عناوين تقارير المرحلة الأولى | AutoCAD & AI</title>
-  <style>
-    :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --primary-soft: #eff6ff;
-      --success: #15803d;
-      --success-soft: #f0fdf4;
-      --success-border: #bbf7d0;
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --danger-border: #fecaca;
-      --warning: #b45309;
-      --warning-soft: #fffbeb;
-      --radius: 16px;
-      --shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="بوابة إدارة وحجز مواضيع البحوث والتقارير الجامعية — عرض مباشر، حجز سريع، وتقارير رسمية.">
+  <meta name="theme-color" content="#f8fafc">
+  <title>بوابة حجوزات البحوث والتقارير</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    try {
+      var savedTheme = localStorage.getItem('rp_theme');
+      if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.dataset.theme = savedTheme;
+      }
+    } catch (error) {
+      /* localStorage may be unavailable in privacy modes. */
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      min-height: 100vh;
-      padding-bottom: 60px;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .container { max-width: 1140px; margin: 0 auto; padding: 16px; }
-
-    /* Banners */
-    .status-banner {
-      display: none;
-      background: var(--warning-soft);
-      border: 1px solid #fde68a;
-      color: #92400e;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      margin-bottom: 12px;
-      text-align: center;
-      font-weight: 600;
-    }
-    .status-banner.show { display: block; }
-    .status-banner.live {
-      background: var(--success-soft);
-      border-color: var(--success-border);
-      color: #166534;
-    }
-    .my-booking-banner {
-      display: none;
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 11px 16px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      margin-bottom: 14px;
-      font-weight: 600;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .my-booking-banner.show { display: flex; }
-
-    /* Header */
-    header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
-      color: #fff;
-      padding: 24px 20px;
-      border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-
-    .header-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    header h1 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
-    header p { font-size: 0.94rem; opacity: 0.92; max-width: 680px; }
-
-    .admin-trigger {
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      padding: 9px 14px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.86rem;
-      font-weight: 700;
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-      font-family: inherit;
-    }
-    .admin-trigger:hover { background: rgba(255, 255, 255, 0.25); }
-
-    /* Stats */
-    .stats-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-top: 18px;
-    }
-    .stat-box {
-      background: rgba(255, 255, 255, 0.13);
-      padding: 10px 14px;
-      border-radius: 12px;
-      backdrop-filter: blur(4px);
-    }
-    .stat-box .num { font-size: 1.4rem; font-weight: 800; display: block; line-height: 1.2; }
-    .stat-box .label { font-size: 0.82rem; opacity: 0.9; }
-
-    .progress-wrap {
-      margin-top: 14px;
-      background: rgba(255, 255, 255, 0.2);
-      height: 8px;
-      border-radius: 99px;
-      overflow: hidden;
-    }
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: #4ade80;
-      border-radius: 99px;
-      transition: width 0.45s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* Admin Toolbar */
-    .admin-toolbar {
-      display: none;
-      background: #0f172a;
-      color: #fff;
-      padding: 15px 18px;
-      border-radius: var(--radius);
-      margin-bottom: 18px;
-      gap: 12px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      box-shadow: var(--shadow);
-    }
-    .admin-toolbar.show { display: flex; }
-    .admin-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    /* Search & Filter */
-    .controls {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 20px;
-      align-items: center;
-    }
-    .search-box { flex: 1; min-width: 240px; }
-    .search-box input {
-      width: 100%;
-      padding: 12px 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--surface);
-      font-size: 16px;
-      font-family: inherit;
-      color: var(--text);
-      outline: none;
-      transition: 0.2s;
-    }
-    .search-box input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    .filter-group {
-      display: flex;
-      gap: 4px;
-      background: var(--surface);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-    .filter-btn {
-      border: none;
-      background: transparent;
-      padding: 8px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--muted);
-      transition: 0.2s;
-      font-family: inherit;
-    }
-    .filter-btn.active { background: var(--primary); color: #fff; }
-
-    /* Grid & Cards */
-    .topics-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(315px, 1fr));
-      gap: 16px;
-    }
-
-    .topic-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
-      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
-      border-right: 4px solid #22c55e;
-    }
-    .topic-card.available:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow);
-      border-color: #93c5fd;
-      border-right-color: var(--primary);
-    }
-    .topic-card.booked {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-      border-right: 4px solid #94a3b8;
-    }
-
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .topic-num {
-      background: var(--primary-soft);
-      color: var(--primary);
-      font-weight: 800;
-      font-size: 0.84rem;
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-    .topic-card.booked .topic-num { background: #e2e8f0; color: #475569; }
-
-    .badge {
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 99px;
-    }
-    .badge.available { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
-    .badge.booked { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
-
-    .topic-title {
-      font-size: 1.03rem;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.55;
-      unicode-bidi: plaintext;
-    }
-    .topic-card.booked .topic-title { color: #334155; }
-
-    .booked-info {
-      background: #fff;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px 13px;
-      font-size: 0.88rem;
-    }
-    .booked-info strong {
-      display: block;
-      color: var(--muted);
-      font-size: 0.78rem;
-      margin-bottom: 4px;
-    }
-    .booked-names {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .booked-note {
-      margin-top: 7px;
-      padding-top: 7px;
-      border-top: 1px dashed #e2e8f0;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .admin-card-actions {
-      display: flex;
-      gap: 8px;
-    }
-    .admin-card-actions .btn { flex: 1; }
-
-    /* Buttons */
-    .btn {
-      border: none;
-      border-radius: 11px;
-      padding: 11px 16px;
-      font-size: 0.93rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.18s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-family: inherit;
-    }
-    .btn:active { transform: scale(0.98); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; width: 100%; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-success:hover:not(:disabled) { background: #15803d; }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .btn-danger:hover:not(:disabled) { background: #b91c1c; }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover:not(:disabled) { background: #f8fafc; }
-    .btn-sm { padding: 8px 12px; font-size: 0.83rem; border-radius: 9px; }
-
-    .empty-state {
-      display: none;
-      text-align: center;
-      padding: 40px 20px;
-      color: var(--muted);
-      background: var(--surface);
-      border-radius: var(--radius);
-      border: 1px dashed var(--border);
-      font-weight: 600;
-    }
-    .empty-state.show { display: block; }
-
-    /* Modals */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      backdrop-filter: blur(3px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-      overflow-y: auto;
-    }
-    .modal-overlay.show { display: flex; }
-
-    .modal-box {
-      background: var(--surface);
-      width: 100%;
-      max-width: 480px;
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.22);
-      max-height: 92dvh;
-      overflow-y: auto;
-      animation: popIn 0.18s ease-out;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1); }
-    }
-
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .modal-header h2 { font-size: 1.15rem; font-weight: 800; }
-    .close-btn {
-      background: #f1f5f9;
-      border: none;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 1.25rem;
-      cursor: pointer;
-      color: var(--muted);
-      display: grid;
-      place-items: center;
-    }
-    .close-btn:hover { background: #e2e8f0; color: var(--text); }
-
-    .selected-topic-box {
-      background: var(--primary-soft);
-      border: 1px solid #bfdbfe;
-      padding: 12px 14px;
-      border-radius: 11px;
-      margin-bottom: 16px;
-      font-size: 0.94rem;
-      font-weight: 700;
-      color: #1e3a8a;
-    }
-
-    .form-group { margin-bottom: 13px; }
-    .form-group label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 5px; }
-    .form-group input {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 16px;
-      font-family: inherit;
-      outline: none;
-      transition: 0.2s;
-    }
-    .form-group input:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    .form-error {
-      display: none;
-      background: var(--danger-soft);
-      border: 1px solid var(--danger-border);
-      color: var(--danger);
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-    }
-    .form-error.show { display: block; }
-
-    .modal-footer { display: flex; gap: 10px; margin-top: 16px; }
-    .modal-footer .btn { flex: 1; }
-
-    .receipt-box {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 0.92rem;
-      white-space: pre-line;
-      margin-bottom: 14px;
-      line-height: 1.75;
-    }
-
-    /* Toast */
-    .toast-container {
-      position: fixed;
-      bottom: 22px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 2000;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      width: 92%;
-      max-width: 420px;
-      pointer-events: none;
-    }
-    .toast {
-      background: #0f172a;
-      color: #fff;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
-      animation: fadeUp 0.2s ease-out;
-    }
-    .toast.success { background: #16a34a; }
-    .toast.error { background: var(--danger); }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @media (max-width: 600px) {
-      header { padding: 18px 16px; }
-      header h1 { font-size: 1.22rem; }
-      .stats-bar { gap: 8px; }
-      .stat-box { padding: 8px 10px; }
-      .stat-box .num { font-size: 1.15rem; }
-      .topics-grid { grid-template-columns: 1fr; }
-      .filter-group { width: 100%; }
-      .filter-btn { flex: 1; text-align: center; padding: 8px 4px; font-size: 0.83rem; }
-      .admin-actions { width: 100%; }
-      .admin-actions .btn { flex: 1; }
-    }
-  </style>
+  </script>
 </head>
 <body>
+  <div id="appLoading" class="loading-overlay no-print" role="status" aria-live="polite" hidden>
+    <div class="spinner" aria-hidden="true"></div>
+    <p>جارٍ تجهيز البيانات...</p>
+  </div>
 
-  <div class="container">
-    <div id="modeBanner" class="status-banner"></div>
-    <div id="myBookingBanner" class="my-booking-banner"></div>
-
-    <header>
-      <div class="header-top">
-        <div>
-          <h1>📚 حجز مقترحات تقارير المرحلة الأولى</h1>
-          <p>يختار كل فريق مكوّن من <strong>3 طلاب</strong> عنواناً واحداً فقط. بمجرد الحجز يُغلق العنوان تلقائياً للجميع.</p>
+  <div class="screen-only">
+    <header class="app-header no-print">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">🎓</div>
+          <div class="brand-text">
+            <p class="brand-university"><span data-university></span> — <span data-college></span></p>
+            <h1 class="brand-title" data-report-title></h1>
+            <p class="brand-department"><span data-department></span> • <span data-academic-year></span></p>
+          </div>
         </div>
-        <button id="adminBtn" class="admin-trigger" type="button">
-          🔐 إدارة ممثل الدفعة
-        </button>
-      </div>
-
-      <div class="stats-bar">
-        <div class="stat-box">
-          <span id="statAvailable" class="num">22</span>
-          <span class="label">متاح للحجز</span>
+        <div class="header-actions">
+          <span id="modeBadge" class="mode-badge" title="وضع التشغيل الحالي">وضع تجريبي</span>
+          <button id="themeToggle" type="button" class="btn btn-ghost" aria-label="تبديل الوضع الليلي">
+            <span id="themeIcon" aria-hidden="true">🌙</span>
+            <span id="themeLabel">ليلي</span>
+          </button>
+          <button id="authBtn" type="button" class="btn btn-outline">دخول المشرف</button>
+          <span id="authStatus" class="auth-status" hidden></span>
         </div>
-        <div class="stat-box">
-          <span id="statBooked" class="num">0</span>
-          <span class="label">تم حجزه</span>
-        </div>
-        <div class="stat-box">
-          <span id="statTotal" class="num">22</span>
-          <span class="label">إجمالي العناوين</span>
-        </div>
-      </div>
-
-      <div class="progress-wrap" aria-label="نسبة الإنجاز">
-        <div id="progressFill" class="progress-fill"></div>
       </div>
     </header>
 
-    <!-- Admin Toolbar -->
-    <div id="adminToolbar" class="admin-toolbar">
-      <div>
-        <strong>🛠️ لوحة تحكم ممثل الدفعة</strong>
-        <span style="font-size:0.83rem; color:#94a3b8; display:block;">تصدير كشف أنيق للدكتور أو تعديل وإلغاء الحجوزات.</span>
-      </div>
-      <div class="admin-actions">
-        <button id="exportExcelBtn" class="btn btn-success btn-sm" type="button">📊 تنزيل ملف Excel مرتب (.xlsx)</button>
-        <button id="copyAllBtn" class="btn btn-outline btn-sm" type="button">📋 نسخ القائمة نصياً</button>
-        <button id="resetAllBtn" class="btn btn-danger btn-sm" type="button">🗑️ تصفير الكل</button>
-        <button id="exitAdminBtn" class="btn btn-outline btn-sm" type="button">خروج</button>
-      </div>
-    </div>
+    <main class="main-content">
+      <section class="banners no-print" aria-label="التنبيهات">
+        <div id="myBookingBanner" class="banner banner-success" hidden>
+          <div class="banner-content">
+            <span class="banner-icon" aria-hidden="true">✅</span>
+            <div>
+              <strong>حجزك محفوظ في هذه الجولة</strong>
+              <p id="myBookingText"></p>
+            </div>
+          </div>
+          <button id="myBookingViewBtn" type="button" class="btn btn-sm btn-outline">عرض وصل الحجز</button>
+        </div>
 
-    <!-- Search & Filters -->
-    <div class="controls">
-      <div class="search-box">
-        <input id="searchInput" type="search" placeholder="🔍 ابحث في العناوين أو أسماء الطلاب..." autocomplete="off" />
-      </div>
-      <div class="filter-group" id="filterButtons">
-        <button class="filter-btn active" data-filter="all" type="button">الكل (22)</button>
-        <button class="filter-btn" data-filter="available" type="button">المتاح (22)</button>
-        <button class="filter-btn" data-filter="booked" type="button">المحجوز (0)</button>
-      </div>
-    </div>
+        <div id="lockBanner" class="banner banner-warning" hidden role="status">
+          <div class="banner-content">
+            <span id="lockBannerIcon" class="banner-icon" aria-hidden="true">🔒</span>
+            <p id="lockBannerText"></p>
+          </div>
+        </div>
 
-    <main id="topicsGrid" class="topics-grid"></main>
-    <div id="emptyState" class="empty-state">لا توجد نتائج مطابقة لبحثك حالياً.</div>
+        <div id="appErrorBanner" class="banner banner-danger" hidden role="alert">
+          <div class="banner-content">
+            <span class="banner-icon" aria-hidden="true">⚠️</span>
+            <p id="appErrorText"></p>
+          </div>
+          <button id="retryInitBtn" type="button" class="btn btn-sm btn-outline">إعادة المحاولة</button>
+        </div>
+      </section>
+
+      <section id="roundInfoSection" class="round-hero panel no-print" hidden>
+        <div class="round-hero-top">
+          <div class="round-heading">
+            <p class="eyebrow">الجولة المعروضة</p>
+            <h2 id="roundTitle" class="round-title" dir="auto"></h2>
+            <p id="roundCourse" class="round-course" dir="auto"></p>
+            <p id="roundPolicy" class="round-policy"></p>
+            <div id="roundBadges" class="badge-row" aria-label="حالة الجولة"></div>
+          </div>
+
+          <div class="round-switcher-wrap">
+            <label for="roundSwitcher" class="field-label">تبديل الجولة / الأرشيف</label>
+            <select id="roundSwitcher" class="select" aria-label="اختيار الجولة"></select>
+          </div>
+        </div>
+
+        <div class="stats-grid" aria-label="إحصائيات الجولة">
+          <div class="stat-card">
+            <span class="stat-label">إجمالي المواضيع</span>
+            <strong id="statTotal" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card stat-booked">
+            <span class="stat-label">المواضيع المحجوزة</span>
+            <strong id="statBooked" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card stat-available">
+            <span class="stat-label">المواضيع المتاحة</span>
+            <strong id="statAvailable" class="stat-value">0</strong>
+          </div>
+          <div class="stat-card stat-percent">
+            <span class="stat-label">نسبة الإنجاز</span>
+            <strong id="statPercent" class="stat-value">0%</strong>
+          </div>
+        </div>
+
+        <div class="progress-wrap">
+          <div id="progressBar" class="progress-track" role="progressbar" aria-label="نسبة المواضيع المحجوزة" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+          <p id="progressText" class="progress-text"></p>
+        </div>
+      </section>
+
+      <section id="adminToolbar" class="admin-toolbar panel no-print" hidden aria-label="لوحة تحكم المشرف">
+        <div class="admin-toolbar-head">
+          <div>
+            <h3>لوحة تحكم المشرف</h3>
+            <p id="adminToolbarRoundLabel" class="muted"></p>
+          </div>
+        </div>
+        <div class="admin-actions">
+          <button id="adminNewRoundBtn" type="button" class="btn btn-primary btn-sm">➕ جولة جديدة</button>
+          <button id="adminLockBtn" type="button" class="btn btn-outline btn-sm">🔒 قفل الجولة</button>
+          <button id="adminArchiveBtn" type="button" class="btn btn-outline btn-sm">🗄️ أرشفة الجولة</button>
+          <button id="adminSetActiveBtn" type="button" class="btn btn-outline btn-sm">⭐ تعيين كجولة نشطة</button>
+          <button id="adminExportBtn" type="button" class="btn btn-outline btn-sm">📊 تصدير Excel</button>
+          <button id="adminPrintBtn" type="button" class="btn btn-outline btn-sm">🖨️ طباعة / حفظ PDF</button>
+          <button id="adminCopyListBtn" type="button" class="btn btn-outline btn-sm">📋 نسخ القائمة</button>
+          <button id="adminResetBtn" type="button" class="btn btn-danger-soft btn-sm">♻️ إعادة تعيين الحجوزات</button>
+          <button id="adminDeleteRoundBtn" type="button" class="btn btn-danger btn-sm">🗑️ حذف الجولة</button>
+          <button id="adminSignOutBtn" type="button" class="btn btn-ghost btn-sm">🚪 تسجيل الخروج</button>
+        </div>
+      </section>
+
+      <section id="emptyState" class="empty-state panel no-print" hidden>
+        <div id="emptyStateIcon" class="empty-icon" aria-hidden="true">📭</div>
+        <h2 id="emptyStateTitle"></h2>
+        <p id="emptyStateText"></p>
+      </section>
+
+      <section id="bookingsSection" class="bookings-section no-print" hidden aria-label="المواضيع">
+        <div class="view-toolbar">
+          <div class="view-toggle" role="group" aria-label="طريقة العرض">
+            <button id="viewToggleCards" type="button" class="toggle-btn" data-view="cards" aria-pressed="true">🃏 بطاقات</button>
+            <button id="viewToggleTable" type="button" class="toggle-btn" data-view="table" aria-pressed="false">📋 جدول</button>
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input id="searchInput" type="search" class="input search-input" placeholder="ابحث برقم الموضوع أو العنوان أو اسم الطالب..." aria-label="بحث في المواضيع" autocomplete="off">
+            <button id="searchClearBtn" type="button" class="btn btn-icon search-clear" aria-label="مسح البحث" hidden>✕</button>
+          </div>
+        </div>
+
+        <div class="filters-row">
+          <div class="filter-group" role="group" aria-label="تصفية المواضيع">
+            <button id="filterAll" type="button" class="filter-btn is-active" data-filter="all" aria-pressed="true">الكل <span id="filterAllCount" class="count-pill">0</span></button>
+            <button id="filterAvailable" type="button" class="filter-btn" data-filter="available" aria-pressed="false">المتاح <span id="filterAvailableCount" class="count-pill">0</span></button>
+            <button id="filterBooked" type="button" class="filter-btn" data-filter="booked" aria-pressed="false">المحجوز <span id="filterBookedCount" class="count-pill">0</span></button>
+          </div>
+          <p id="resultsCount" class="results-count" aria-live="polite"></p>
+        </div>
+
+        <div id="bookingsContainer" class="booking-view" data-view="cards">
+          <div id="cardsGrid" class="cards-grid"></div>
+          <div id="tableWrap" class="table-wrap">
+            <table id="bookingsTable" class="bookings-table">
+              <thead id="bookingsTableHead"></thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+
+          <div id="noResults" class="no-results" hidden>
+            <div class="empty-icon" aria-hidden="true">🔍</div>
+            <h3>لا توجد نتائج مطابقة</h3>
+            <p>جرّب تغيير كلمة البحث أو إعادة التصفية إلى «الكل».</p>
+            <button id="clearFiltersBtn" type="button" class="btn btn-outline btn-sm">مسح البحث والتصفية</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="screen-footer no-print">
+      <p><span data-university></span> — <span data-department></span> • <span data-academic-year></span></p>
+    </footer>
   </div>
 
-  <!-- Booking / Edit Modal -->
-  <div id="bookingModal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-box">
+  <!-- Formal print-only academic report -->
+  <section id="printArea" class="print-report print-only" aria-label="التقرير الرسمي للطباعة">
+    <header class="print-header">
+      <div class="print-header-top">
+        <div class="print-header-right">
+          <p class="print-university" data-university></p>
+          <p class="print-college" data-college></p>
+          <p class="print-department" data-department></p>
+        </div>
+        <div class="print-header-left">
+          <p class="print-report-title" data-report-title></p>
+          <p class="print-year" data-academic-year></p>
+          <p class="print-export" id="printExportDate"></p>
+        </div>
+      </div>
+
+      <div class="print-title-block">
+        <p class="print-kicker">التقرير الرسمي لحجوزات البحوث والتقارير</p>
+        <h1 id="printRoundTitle"></h1>
+        <p id="printCourse"></p>
+        <p id="printRoundState" class="print-round-state"></p>
+      </div>
+
+      <div class="print-stats">
+        <div class="print-stat">
+          <span>إجمالي المواضيع</span>
+          <strong id="printStatTotal">0</strong>
+        </div>
+        <div class="print-stat">
+          <span>المواضيع المحجوزة</span>
+          <strong id="printStatBooked">0</strong>
+        </div>
+        <div class="print-stat">
+          <span>المواضيع المتاحة</span>
+          <strong id="printStatAvailable">0</strong>
+        </div>
+        <div class="print-stat">
+          <span>نسبة الإنجاز</span>
+          <strong id="printStatPercent">0%</strong>
+        </div>
+      </div>
+    </header>
+
+    <table id="printTable" class="print-table">
+      <thead id="printTableHead"></thead>
+      <tbody id="printTableBody"></tbody>
+    </table>
+    <p id="printEmptyNote" class="print-empty-note" hidden>لا توجد مواضيع مسجلة في هذه الجولة.</p>
+
+    <footer class="print-footer">
+      <p>أُعدّ هذا التقرير إلكترونيًا عبر <span data-report-title></span> — <span data-department></span>.</p>
+    </footer>
+  </section>
+
+  <!-- Booking modal: form step + pre-submit review step -->
+  <div id="bookingModal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
       <div class="modal-header">
-        <h2 id="modalActionTitle">📝 حجز عنوان التقرير</h2>
-        <button id="closeBookingModal" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+        <h2 id="bookingModalTitle" class="modal-title">حجز موضوع بحث</h2>
+        <button id="bookingModalClose" type="button" class="btn btn-icon modal-close" aria-label="إغلاق">✕</button>
       </div>
+      <div class="modal-body">
+        <div id="bookingFormStep">
+          <div class="topic-summary-box">
+            <span class="topic-summary-label">الموضوع المختار</span>
+            <p id="bookingTopicTitle" class="topic-summary-title" dir="auto"></p>
+            <p id="bookingTopicMeta" class="topic-summary-meta"></p>
+          </div>
 
-      <div class="selected-topic-box">
-        <span id="modalTopicNum"></span> - <span id="modalTopicTitle"></span>
+          <form id="bookingForm" novalidate>
+            <fieldset class="form-fieldset">
+              <legend>أسماء الطلاب <span id="studentInputsHint" class="legend-hint"></span></legend>
+              <div id="studentInputs" class="student-inputs"></div>
+            </fieldset>
+
+            <div id="bookingNoteGroup" class="form-group" hidden>
+              <label id="bookingNoteLabel" for="bookingNoteInput" class="field-label">الملاحظة / الشعبة</label>
+              <textarea id="bookingNoteInput" class="input textarea" rows="2" maxlength="200" placeholder="مثال: شعبة أ — المجموعة الأولى"></textarea>
+              <p id="bookingNoteHint" class="field-hint"></p>
+            </div>
+
+            <p id="bookingFormError" class="form-error" role="alert" hidden></p>
+
+            <div class="modal-actions">
+              <button id="bookingCancelBtn" type="button" class="btn btn-ghost">إلغاء</button>
+              <button id="bookingReviewBtn" type="submit" class="btn btn-primary">مراجعة الحجز</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="bookingReviewStep" hidden>
+          <div class="review-notice">🔎 راجع البيانات التالية بعناية قبل تأكيد الحجز؛ لا يمكن تعديل الأسماء بعد الحجز إلا عبر المشرف.</div>
+          <dl class="review-list">
+            <div class="review-row">
+              <dt>الموضوع</dt>
+              <dd id="reviewTopicTitle" dir="auto"></dd>
+            </div>
+            <div class="review-row">
+              <dt>أسماء الطلاب</dt>
+              <dd><ol id="reviewStudentsList" class="review-students"></ol></dd>
+            </div>
+            <div id="reviewNoteRow" class="review-row">
+              <dt id="reviewNoteLabel">الملاحظة / الشعبة</dt>
+              <dd id="reviewNoteText" dir="auto"></dd>
+            </div>
+          </dl>
+
+          <p id="bookingReviewError" class="form-error" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button id="bookingEditBtn" type="button" class="btn btn-outline">تعديل</button>
+            <button id="bookingConfirmBtn" type="button" class="btn btn-primary">تأكيد وإرسال</button>
+          </div>
+        </div>
       </div>
-
-      <form id="bookingForm" novalidate>
-        <div class="form-group">
-          <label for="student1">اسم الطالب الأول (الثلاثي) *</label>
-          <input id="student1" type="text" placeholder="مثال: علي حسين محمد" required />
-        </div>
-        <div class="form-group">
-          <label for="student2">اسم الطالب الثاني (الثلاثي) *</label>
-          <input id="student2" type="text" placeholder="مثال: فاطمة أحمد كريم" required />
-        </div>
-        <div class="form-group">
-          <label for="student3">اسم الطالب الثالث (الثلاثي) *</label>
-          <input id="student3" type="text" placeholder="مثال: مصطفى جاسم حسن" required />
-        </div>
-        <div class="form-group">
-          <label for="groupNote">الشعبة / الكروب أو معرف تليغرام (اختياري)</label>
-          <input id="groupNote" type="text" placeholder="مثال: شعبة أ - @username" />
-        </div>
-
-        <div id="formError" class="form-error"></div>
-
-        <div class="modal-footer">
-          <button id="cancelBookingBtn" type="button" class="btn btn-outline">إلغاء</button>
-          <button id="submitBookingBtn" type="submit" class="btn btn-primary">تأكيد وحجز العنوان</button>
-        </div>
-      </form>
     </div>
   </div>
 
-  <!-- Receipt Modal -->
-  <div id="receiptModal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-box">
+  <!-- Booking receipt modal -->
+  <div id="receiptModal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="receiptModalTitle">
       <div class="modal-header">
-        <h2>✅ تم الحجز بنجاح!</h2>
-        <button id="closeReceiptModal" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
+        <h2 id="receiptModalTitle" class="modal-title">وصل الحجز</h2>
+        <button id="receiptModalClose" type="button" class="btn btn-icon modal-close" aria-label="إغلاق">✕</button>
       </div>
-      <p style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">احتفظ بهذه المعلومات أو انسخها لإرسالها لبقية أعضاء فريقك:</p>
-      <div id="receiptText" class="receipt-box"></div>
-      <div class="modal-footer">
-        <button id="copyReceiptBtn" type="button" class="btn btn-primary">📋 نسخ تفاصيل الحجز</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Admin PIN Modal -->
-  <div id="adminPinModal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width:380px;">
-      <div class="modal-header">
-        <h2>🔐 دخول ممثل الدفعة</h2>
-        <button id="closePinModal" class="close-btn" type="button" aria-label="إغلاق">&times;</button>
-      </div>
-      <form id="adminPinForm">
-        <div class="form-group">
-          <label for="adminPinInput">أدخل الرمز السري للإدارة:</label>
-          <input id="adminPinInput" type="password" inputmode="numeric" placeholder="••••" required />
+      <div class="modal-body">
+        <div class="receipt-card">
+          <div class="receipt-success">✅ تم تثبيت الحجز</div>
+          <dl class="receipt-list">
+            <div class="receipt-row">
+              <dt>الجولة</dt>
+              <dd id="receiptRound"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>الموضوع</dt>
+              <dd id="receiptTopic" dir="auto"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>أسماء الطلاب</dt>
+              <dd><ol id="receiptStudents" class="receipt-students"></ol></dd>
+            </div>
+            <div id="receiptNoteRow" class="receipt-row">
+              <dt>الملاحظة / الشعبة</dt>
+              <dd id="receiptNote" dir="auto"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>وقت الحجز</dt>
+              <dd id="receiptTime"></dd>
+            </div>
+            <div class="receipt-row">
+              <dt>المرجع</dt>
+              <dd id="receiptRef" class="receipt-ref"></dd>
+            </div>
+          </dl>
         </div>
-        <div id="pinError" class="form-error"></div>
-        <button type="submit" class="btn btn-primary">دخول</button>
-      </form>
+        <p class="field-hint">احتفظ بهذا الوصل — سيظهر حجزك تلقائيًا في شريط «حجزي» عند العودة إلى هذه الجولة على هذا المتصفح.</p>
+        <p id="receiptCopyStatus" class="copy-status" role="status" aria-live="polite" hidden></p>
+        <div class="modal-actions">
+          <button id="copyReceiptBtn" type="button" class="btn btn-outline">📋 نسخ تفاصيل الحجز</button>
+          <button id="receiptCloseBtn" type="button" class="btn btn-primary">إغلاق</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Custom Confirm Modal -->
-  <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-box" style="max-width:400px;">
+  <!-- Admin login modal -->
+  <div id="loginModal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="loginModalTitle">
       <div class="modal-header">
-        <h2 id="confirmTitle">تأكيد الإجراء</h2>
+        <h2 id="loginModalTitle" class="modal-title">دخول المشرف</h2>
+        <button id="loginModalClose" type="button" class="btn btn-icon modal-close" aria-label="إغلاق">✕</button>
       </div>
-      <p id="confirmMessage" style="font-size:0.95rem; color:var(--text); margin-bottom:16px;"></p>
-      <div class="modal-footer">
-        <button id="confirmNoBtn" type="button" class="btn btn-outline">تراجع</button>
-        <button id="confirmYesBtn" type="button" class="btn btn-danger">نعم، متأكد</button>
+      <div class="modal-body">
+        <p id="demoLoginNote" class="info-note" hidden></p>
+        <form id="loginForm" novalidate>
+          <div class="form-group">
+            <label for="loginEmail" class="field-label">البريد الإلكتروني</label>
+            <input id="loginEmail" type="email" class="input" autocomplete="username" inputmode="email" dir="ltr" placeholder="admin@example.com">
+          </div>
+          <div class="form-group">
+            <label for="loginPassword" class="field-label">كلمة المرور</label>
+            <input id="loginPassword" type="password" class="input" autocomplete="current-password" placeholder="••••••••">
+          </div>
+          <p id="loginError" class="form-error" role="alert" hidden></p>
+          <div class="modal-actions">
+            <button id="loginCancelBtn" type="button" class="btn btn-ghost">إلغاء</button>
+            <button id="loginSubmitBtn" type="submit" class="btn btn-primary">دخول</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 
-  <div id="toastContainer" class="toast-container"></div>
-
-  <script type="module">
-    // =========================================================================
-    // ⚙️ الإعدادات المهمة لممثل الدفعة
-    // =========================================================================
-    const FIREBASE_DB_URL = "https://research-booking-default-rtdb.europe-west1.firebasedatabase.app/";   // ضع رابط Firebase الخاص بك هنا
-    const ADMIN_PIN = "aA12345678aA";     // غيّر الرمز السري قبل النشر
-    // =========================================================================
-
-    const TOPICS = [
-      { id: 1, title: "تاريخ نشأة برنامج AutoCAD وتطوره: من الفكرة إلى الانتشار العالمي." },
-      { id: 2, title: "شركة Autodesk ودورها في تطوير البرمجيات الهندسية وتأثيرها على مهنة الهندسة." },
-      { id: 3, title: "التطور التاريخي لبرنامج AutoCAD: استعراض أهم الإصدارات والتحديثات التقنية." },
-      { id: 4, title: "التحول من الرسم الهندسي اليدوي إلى التصميم بمساعدة الحاسوب (CAD) وأثره على العمل الهندسي." },
-      { id: 5, title: "دور برنامج AutoCAD في تطوير مهنة الهندسة والتخصصات الهندسية المختلفة." },
-      { id: 6, title: "AutoCAD وأثره في تحسين دقة وجودة التصاميم والرسومات الهندسية." },
-      { id: 7, title: "دور AutoCAD في زيادة الإنتاجية الهندسية وتقليل الوقت والتكاليف." },
-      { id: 8, title: "تطبيقات AutoCAD في التخصصات الهندسية (المدنية، المعمارية، الميكانيكية والكهربائية)." },
-      { id: 9, title: "دور AutoCAD في توحيد معايير ولغة الرسم الهندسي بين التخصصات المختلفة." },
-      { id: 10, title: "AutoCAD كأداة للتعاون الهندسي: مشاركة الرسومات وتبادل المعلومات بين الفرق الهندسية." },
-      { id: 11, title: "التكامل بين AutoCAD وبرامج Autodesk الأخرى مثل Revit و Civil 3D." },
-      { id: 12, title: "مقارنة AutoCAD مع برامج التصميم الهندسي المنافسة وأبرز مميزاته." },
-      { id: 13, title: "مستقبل برنامج AutoCAD في عصر الذكاء الاصطناعي: التحولات المتوقعة في التصميم الهندسي." },
-      { id: 14, title: "دور الذكاء الاصطناعي في تطوير AutoCAD وأتمتة عمليات الرسم والتصميم الهندسي." },
-      { id: 15, title: "التصميم التوليدي (Generative Design) وتأثيره على مستقبل التصميم الهندسي." },
-      { id: 16, title: "استخدام الذكاء الاصطناعي في اكتشاف الأخطاء وتصحيحها في الرسومات الهندسية." },
-      { id: 17, title: "تحويل الأوامر النصية إلى رسومات هندسية: مستقبل التصميم باستخدام اللغة الطبيعية والذكاء الاصطناعي." },
-      { id: 18, title: "هل سيحل الذكاء الاصطناعي محل المهندس في الرسم والتصميم الهندسي؟" },
-      { id: 19, title: "تأثير الذكاء الاصطناعي على مهارات مهندس المستقبل ومتطلبات العمل ببرامج CAD." },
-      { id: 20, title: "مقارنة بين التصميم الهندسي التقليدي والتصميم المدعوم بالذكاء الاصطناعي." },
-      { id: 21, title: "مخاطر وتحديات استخدام الذكاء الاصطناعي في الرسم والتصميم الهندسي." },
-      { id: 22, title: "من الرسم الهندسي إلى التصميم الذاتي: كيف سيغير الذكاء الاصطناعي مستقبل برامج CAD؟" }
-    ];
-
-    const MY_BOOKING_KEY = "cad_my_booked_topic_v1";
-    let bookings = {};
-    let currentFilter = "all";
-    let searchQuery = "";
-    let selectedTopicId = null;
-    let isEditingMode = false;
-    let isAdmin = false;
-    let storageAdapter = null;
-
-    const $ = (id) => document.getElementById(id);
-    const modeBanner = $("modeBanner");
-    const myBookingBanner = $("myBookingBanner");
-    const topicsGrid = $("topicsGrid");
-    const emptyState = $("emptyState");
-    const statAvailable = $("statAvailable");
-    const statBooked = $("statBooked");
-    const statTotal = $("statTotal");
-    const progressFill = $("progressFill");
-    const searchInput = $("searchInput");
-    const filterButtons = $("filterButtons");
-
-    const bookingModal = $("bookingModal");
-    const bookingForm = $("bookingForm");
-    const modalActionTitle = $("modalActionTitle");
-    const modalTopicNum = $("modalTopicNum");
-    const modalTopicTitle = $("modalTopicTitle");
-    const student1Input = $("student1");
-    const student2Input = $("student2");
-    const student3Input = $("student3");
-    const groupNoteInput = $("groupNote");
-    const formError = $("formError");
-    const submitBookingBtn = $("submitBookingBtn");
-
-    const receiptModal = $("receiptModal");
-    const receiptText = $("receiptText");
-
-    const adminBtn = $("adminBtn");
-    const adminToolbar = $("adminToolbar");
-    const adminPinModal = $("adminPinModal");
-    const adminPinForm = $("adminPinForm");
-    const adminPinInput = $("adminPinInput");
-    const pinError = $("pinError");
-
-    const confirmModal = $("confirmModal");
-    const confirmTitle = $("confirmTitle");
-    const confirmMessage = $("confirmMessage");
-    const confirmYesBtn = $("confirmYesBtn");
-    const confirmNoBtn = $("confirmNoBtn");
-
-    function showToast(msg, type = "info") {
-      const el = document.createElement("div");
-      el.className = `toast ${type}`;
-      el.textContent = msg;
-      $("toastContainer").appendChild(el);
-      setTimeout(() => el.remove(), 3500);
-    }
-
-    function normalizeArabic(text) {
-      return text.trim().replace(/\s+/g, " ")
-        .replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
-    }
-
-    function cleanName(text) {
-      return text.trim().replace(/\s+/g, " ");
-    }
-
-    function isValidFullName(name) {
-      const parts = cleanName(name).split(" ").filter(Boolean);
-      return parts.length >= 2 && cleanName(name).length >= 5;
-    }
-
-    function formatTimeLatin(iso) {
-      if (!iso) return "";
-      const d = new Date(iso);
-      const pad = (n) => String(n).padStart(2, "0");
-      let h = d.getHours();
-      const ampm = h >= 12 ? "م" : "ص";
-      h = h % 12 || 12;
-      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} - ${pad(h)}:${pad(d.getMinutes())} ${ampm}`;
-    }
-
-    function customConfirm(title, message) {
-      return new Promise((resolve) => {
-        confirmTitle.textContent = title;
-        confirmMessage.textContent = message;
-        confirmModal.classList.add("show");
-        const cleanup = (result) => {
-          confirmModal.classList.remove("show");
-          confirmYesBtn.onclick = null;
-          confirmNoBtn.onclick = null;
-          resolve(result);
-        };
-        confirmYesBtn.onclick = () => cleanup(true);
-        confirmNoBtn.onclick = () => cleanup(false);
-      });
-    }
-
-    // =========================================================================
-    // Storage Adapters
-    // =========================================================================
-    function createLocalAdapter() {
-      const KEY = "cad_reports_demo_bookings_v1";
-      const read = () => {
-        try { return JSON.parse(localStorage.getItem(KEY) || "{}"); }
-        catch { return {}; }
-      };
-      const write = (data) => localStorage.setItem(KEY, JSON.stringify(data));
-      let listener = null;
-      window.addEventListener("storage", (e) => {
-        if (e.key === KEY && listener) listener(read());
-      });
-
-      return {
-        subscribe(cb) { listener = cb; cb(read()); },
-        async bookTopic(topicId, payload) {
-          const all = read();
-          const key = `topic_${topicId}`;
-          if (all[key]) return { ok: false };
-          all[key] = payload;
-          write(all);
-          if (listener) listener(all);
-          return { ok: true };
-        },
-        async updateBooking(topicId, payload) {
-          const all = read();
-          all[`topic_${topicId}`] = payload;
-          write(all);
-          if (listener) listener(all);
-        },
-        async cancelBooking(topicId) {
-          const all = read();
-          delete all[`topic_${topicId}`];
-          write(all);
-          if (listener) listener(all);
-        },
-        async resetAll() {
-          write({});
-          if (listener) listener({});
-        }
-      };
-    }
-
-    async function createFirebaseAdapter(dbUrl) {
-      const cleanUrl = dbUrl.trim().replace(/\/+$/, "");
-      const [appMod, dbMod] = await Promise.all([
-        import("https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js"),
-        import("https://www.gstatic.com/firebasejs/10.13.1/firebase-database.js")
-      ]);
-      const app = appMod.initializeApp({ databaseURL: cleanUrl });
-      const db = dbMod.getDatabase(app);
-      const rootRef = dbMod.ref(db, "bookings");
-
-      return {
-        subscribe(cb) {
-          dbMod.onValue(rootRef, (s) => cb(s.val() || {}), () => {
-            showToast("تعذر الاتصال بقاعدة البيانات، تأكد من إعدادات Firebase.", "error");
-          });
-        },
-        async bookTopic(topicId, payload) {
-          const topicRef = dbMod.ref(db, `bookings/topic_${topicId}`);
-          const result = await dbMod.runTransaction(topicRef, (cur) => (cur !== null ? undefined : payload));
-          return { ok: result.committed };
-        },
-        async updateBooking(topicId, payload) {
-          await dbMod.set(dbMod.ref(db, `bookings/topic_${topicId}`), payload);
-        },
-        async cancelBooking(topicId) {
-          await dbMod.remove(dbMod.ref(db, `bookings/topic_${topicId}`));
-        },
-        async resetAll() {
-          await dbMod.remove(rootRef);
-        }
-      };
-    }
-
-    // =========================================================================
-    // Native .XLSX Generator (Zero external dependencies, Perfect RTL & Styles)
-    // =========================================================================
-    function buildCRC32Table() {
-      const table = new Uint32Array(256);
-      for (let i = 0; i < 256; i++) {
-        let c = i;
-        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
-        table[i] = c >>> 0;
-      }
-      return table;
-    }
-    const CRC_TABLE = buildCRC32Table();
-    function crc32(bytes) {
-      let crc = 0xffffffff;
-      for (let i = 0; i < bytes.length; i++) crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
-      return (crc ^ 0xffffffff) >>> 0;
-    }
-
-    function createZipBlob(files) {
-      const enc = new TextEncoder();
-      const localParts = [];
-      const centralParts = [];
-      let offset = 0;
-
-      for (const f of files) {
-        const nameBytes = enc.encode(f.name);
-        const dataBytes = enc.encode(f.content);
-        const crc = crc32(dataBytes);
-
-        // Local File Header (30 bytes)
-        const lh = new ArrayBuffer(30);
-        const lv = new DataView(lh);
-        lv.setUint32(0, 0x04034b50, true);
-        lv.setUint16(4, 20, true);
-        lv.setUint16(6, 0x0800, true); // UTF-8 flag
-        lv.setUint16(8, 0, true);      // STORE
-        lv.setUint16(10, 0, true);
-        lv.setUint16(12, 0x5421, true);
-        lv.setUint32(14, crc, true);
-        lv.setUint32(18, dataBytes.length, true);
-        lv.setUint32(22, dataBytes.length, true);
-        lv.setUint16(26, nameBytes.length, true);
-        lv.setUint16(28, 0, true);
-
-        localParts.push(new Uint8Array(lh), nameBytes, dataBytes);
-
-        // Central Directory Header (46 bytes)
-        const ch = new ArrayBuffer(46);
-        const cv = new DataView(ch);
-        cv.setUint32(0, 0x02014b50, true);
-        cv.setUint16(4, 20, true);
-        cv.setUint16(6, 20, true);
-        cv.setUint16(8, 0x0800, true);
-        cv.setUint16(10, 0, true);
-        cv.setUint16(12, 0, true);
-        cv.setUint16(14, 0x5421, true);
-        cv.setUint32(16, crc, true);
-        cv.setUint32(20, dataBytes.length, true);
-        cv.setUint32(24, dataBytes.length, true);
-        cv.setUint16(28, nameBytes.length, true);
-        cv.setUint16(30, 0, true);
-        cv.setUint16(32, 0, true);
-        cv.setUint16(34, 0, true);
-        cv.setUint16(36, 0, true);
-        cv.setUint32(38, 0, true);
-        cv.setUint32(42, offset, true);
-
-        centralParts.push(new Uint8Array(ch), nameBytes);
-        offset += 30 + nameBytes.length + dataBytes.length;
-      }
-
-      const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
-      const eocd = new ArrayBuffer(22);
-      const ev = new DataView(eocd);
-      ev.setUint32(0, 0x06054b50, true);
-      ev.setUint16(4, 0, true);
-      ev.setUint16(6, 0, true);
-      ev.setUint16(8, files.length, true);
-      ev.setUint16(10, files.length, true);
-      ev.setUint32(12, centralSize, true);
-      ev.setUint32(16, offset, true);
-      ev.setUint16(20, 0, true);
-
-      return new Blob([...localParts, ...centralParts, new Uint8Array(eocd)], {
-        type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-      });
-    }
-
-    function xmlEsc(str) {
-      return String(str ?? "")
-        .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&apos;");
-    }
-
-    function exportStyledExcel() {
-      const colLetters = ["A", "B", "C", "D", "E", "F", "G", "H"];
-      const cellStr = (r, cIdx, val, style) =>
-        `<c r="${colLetters[cIdx]}${r}" t="inlineStr" s="${style}"><is><t>${xmlEsc(val)}</t></is></c>`;
-      const cellNum = (r, cIdx, num, style) =>
-        `<c r="${colLetters[cIdx]}${r}" t="n" s="${style}"><v>${num}</v></c>`;
-
-      const bookedCount = TOPICS.filter((t) => Boolean(bookings[`topic_${t.id}`])).length;
-      const availableCount = TOPICS.length - bookedCount;
-      const nowStr = formatTimeLatin(new Date().toISOString());
-
-      let rowsXml = "";
-      // Row 1: Main Title (Merged A1:H1)
-      rowsXml += `<row r="1" ht="34" customHeight="1">${cellStr(1, 0, "كشف توزيع مقترحات تقارير المرحلة الأولى (AutoCAD & AI)", 1)}` +
-        [1,2,3,4,5,6,7].map((i) => cellStr(1, i, "", 1)).join("") + `</row>`;
-
-      // Row 2: Summary Bar (Merged A2:H2)
-      rowsXml += `<row r="2" ht="24" customHeight="1">${cellStr(2, 0, `تاريخ التصدير: ${nowStr}   |   المحجوز: ${bookedCount} من ${TOPICS.length}   |   المتبقي المتاح: ${availableCount}`, 2)}` +
-        [1,2,3,4,5,6,7].map((i) => cellStr(2, i, "", 2)).join("") + `</row>`;
-
-      // Row 3: Table Headers
-      const headers = ["ت", "عنوان التقرير", "الحالة", "اسم الطالب الأول", "اسم الطالب الثاني", "اسم الطالب الثالث", "الشعبة / الملاحظة", "وقت التسجيل"];
-      rowsXml += `<row r="3" ht="30" customHeight="1">` +
-        headers.map((h, i) => cellStr(3, i, h, 3)).join("") + `</row>`;
-
-      // Rows 4..25: 22 Topics
-      TOPICS.forEach((topic, idx) => {
-        const r = idx + 4;
-        const b = bookings[`topic_${topic.id}`];
-        const isZebra = idx % 2 === 1;
-        const numStyle = isZebra ? 8 : 4;
-        const textStyle = isZebra ? 9 : 5;
-        const centerStyle = isZebra ? 11 : 10;
-
-        if (b) {
-          rowsXml += `<row r="${r}" ht="38" customHeight="1">` +
-            cellNum(r, 0, topic.id, numStyle) +
-            cellStr(r, 1, topic.title, textStyle) +
-            cellStr(r, 2, "محجوز", 6) +
-            cellStr(r, 3, b.students?.[0] || "", textStyle) +
-            cellStr(r, 4, b.students?.[1] || "", textStyle) +
-            cellStr(r, 5, b.students?.[2] || "", textStyle) +
-            cellStr(r, 6, b.note || "—", centerStyle) +
-            cellStr(r, 7, formatTimeLatin(b.bookedAt), centerStyle) +
-            `</row>`;
-        } else {
-          rowsXml += `<row r="${r}" ht="38" customHeight="1">` +
-            cellNum(r, 0, topic.id, numStyle) +
-            cellStr(r, 1, topic.title, textStyle) +
-            cellStr(r, 2, "متاح", 7) +
-            cellStr(r, 3, "—", centerStyle) +
-            cellStr(r, 4, "—", centerStyle) +
-            cellStr(r, 5, "—", centerStyle) +
-            cellStr(r, 6, "—", centerStyle) +
-            cellStr(r, 7, "—", centerStyle) +
-            `</row>`;
-        }
-      });
-
-      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-  <fonts count="7">
-    <font><sz val="11"/><color rgb="FF1E293B"/><name val="Calibri"/></font>
-    <font><b/><sz val="14"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="10"/><color rgb="FF1E3A8A"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF0F172A"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF166534"/><name val="Calibri"/></font>
-    <font><b/><sz val="11"/><color rgb="FF92400E"/><name val="Calibri"/></font>
-  </fonts>
-  <fills count="9">
-    <fill><patternFill patternType="none"/></fill>
-    <fill><patternFill patternType="gray125"/></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF0F172A"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FF1E3A8A"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFDCFCE7"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFFEF3C7"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFF8FAFC"/></patternFill></fill>
-    <fill><patternFill patternType="solid"><fgColor rgb="FFFFFFFF"/></patternFill></fill>
-  </fills>
-  <borders count="2">
-    <border><left/><right/><top/><bottom/><diagonal/></border>
-    <border>
-      <left style="thin"><color rgb="FFCBD5E1"/></left>
-      <right style="thin"><color rgb="FFCBD5E1"/></right>
-      <top style="thin"><color rgb="FFCBD5E1"/></top>
-      <bottom style="thin"><color rgb="FFCBD5E1"/></bottom>
-      <diagonal/>
-    </border>
-  </borders>
-  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-  <cellXfs count="12">
-    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
-    <xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="2" fillId="3" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="3" fillId="4" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="4" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="5" fillId="5" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="6" fillId="6" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="4" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="right" vertical="center" readingOrder="2" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="8" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2" wrapText="1"/></xf>
-    <xf numFmtId="0" fontId="0" fillId="7" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" readingOrder="2" wrapText="1"/></xf>
-  </cellXfs>
-  <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
-</styleSheet>`;
-
-      const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>
-  <sheetViews>
-    <sheetView tabSelected="1" rightToLeft="1" workbookViewId="0">
-      <pane ySplit="3" topLeftCell="A4" activePane="bottomLeft" state="frozen"/>
-    </sheetView>
-  </sheetViews>
-  <cols>
-    <col min="1" max="1" width="7" customWidth="1"/>
-    <col min="2" max="2" width="52" customWidth="1"/>
-    <col min="3" max="3" width="12" customWidth="1"/>
-    <col min="4" max="4" width="24" customWidth="1"/>
-    <col min="5" max="5" width="24" customWidth="1"/>
-    <col min="6" max="6" width="24" customWidth="1"/>
-    <col min="7" max="7" width="22" customWidth="1"/>
-    <col min="8" max="8" width="22" customWidth="1"/>
-  </cols>
-  <sheetData>${rowsXml}</sheetData>
-  <autoFilter ref="A3:H25"/>
-  <mergeCells count="2">
-    <mergeCell ref="A1:H1"/>
-    <mergeCell ref="A2:H2"/>
-  </mergeCells>
-  <pageMargins left="0.35" right="0.35" top="0.45" bottom="0.45" header="0.2" footer="0.2"/>
-  <pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/>
-</worksheet>`;
-
-      const files = [
-        {
-          name: "[Content_Types].xml",
-          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
-  <Default Extension="xml" ContentType="application/xml"/>
-  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
-  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
-  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
-</Types>`
-        },
-        {
-          name: "_rels/.rels",
-          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
-</Relationships>`
-        },
-        {
-          name: "xl/workbook.xml",
-          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
-  <sheets><sheet name="توزيع التقارير" sheetId="1" r:id="rId1"/></sheets>
-</workbook>`
-        },
-        {
-          name: "xl/_rels/workbook.xml.rels",
-          content: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
-</Relationships>`
-        },
-        { name: "xl/styles.xml", content: stylesXml },
-        { name: "xl/worksheets/sheet1.xml", content: sheetXml }
-      ];
-
-      const blob = createZipBlob(files);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `كشف_تقارير_المرحلة_الاولى_${new Date().toISOString().slice(0, 10)}.xlsx`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("تم تنزيل ملف Excel المنسّق بنجاح!", "success");
-    }
-
-    // =========================================================================
-    // Rendering
-    // =========================================================================
-    function updateMyBookingBanner() {
-      const savedId = localStorage.getItem(MY_BOOKING_KEY);
-      if (savedId && bookings[`topic_${savedId}`]) {
-        const b = bookings[`topic_${savedId}`];
-        myBookingBanner.innerHTML = "";
-        const span = document.createElement("span");
-        span.textContent = `📌 حجز فريقك مسجّل في (مقترح #${savedId}): ${b.students.join(" - ")}`;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "btn btn-outline btn-sm";
-        btn.textContent = "عرض الإيصال";
-        btn.onclick = () => showReceipt(TOPICS.find((t) => t.id === Number(savedId)), b);
-        myBookingBanner.append(span, btn);
-        myBookingBanner.classList.add("show");
-      } else {
-        myBookingBanner.classList.remove("show");
-      }
-    }
-
-    function render() {
-      const bookedCount = TOPICS.filter((t) => Boolean(bookings[`topic_${t.id}`])).length;
-      const availableCount = TOPICS.length - bookedCount;
-
-      statTotal.textContent = TOPICS.length;
-      statBooked.textContent = bookedCount;
-      statAvailable.textContent = availableCount;
-      progressFill.style.width = `${Math.round((bookedCount / TOPICS.length) * 100)}%`;
-
-      // Update filter counts dynamically
-      filterButtons.querySelector('[data-filter="all"]').textContent = `الكل (${TOPICS.length})`;
-      filterButtons.querySelector('[data-filter="available"]').textContent = `المتاح (${availableCount})`;
-      filterButtons.querySelector('[data-filter="booked"]').textContent = `المحجوز (${bookedCount})`;
-
-      updateMyBookingBanner();
-
-      const q = normalizeArabic(searchQuery);
-      topicsGrid.innerHTML = "";
-      let visibleCount = 0;
-
-      for (const topic of TOPICS) {
-        const booking = bookings[`topic_${topic.id}`] || null;
-        const isBooked = Boolean(booking);
-
-        if (currentFilter === "available" && isBooked) continue;
-        if (currentFilter === "booked" && !isBooked) continue;
-
-        if (q) {
-          const haystacks = [
-            String(topic.id), topic.title,
-            ...(booking ? booking.students : []),
-            booking?.note || ""
-          ].map(normalizeArabic).join(" ");
-          if (!haystacks.includes(q)) continue;
-        }
-
-        visibleCount++;
-        const card = document.createElement("article");
-        card.className = `topic-card ${isBooked ? "booked" : "available"}`;
-
-        const cardHeader = document.createElement("div");
-        cardHeader.className = "card-header";
-        const numSpan = document.createElement("span");
-        numSpan.className = "topic-num";
-        numSpan.textContent = `مقترح #${topic.id}`;
-        const badge = document.createElement("span");
-        badge.className = `badge ${isBooked ? "booked" : "available"}`;
-        badge.textContent = isBooked ? "محجوز 🔒" : "متاح ✅";
-        cardHeader.append(numSpan, badge);
-
-        const titleEl = document.createElement("h3");
-        titleEl.className = "topic-title";
-        titleEl.textContent = topic.title;
-
-        card.append(cardHeader, titleEl);
-
-        if (isBooked) {
-          const infoBox = document.createElement("div");
-          infoBox.className = "booked-info";
-          const lbl = document.createElement("strong");
-          lbl.textContent = "محجوز باسم الفريق:";
-          const ul = document.createElement("ul");
-          ul.className = "booked-names";
-          (booking.students || []).forEach((s, idx) => {
-            const li = document.createElement("li");
-            li.textContent = `${idx + 1}. ${s}`;
-            ul.appendChild(li);
-          });
-          infoBox.append(lbl, ul);
-
-          if (booking.note) {
-            const noteDiv = document.createElement("div");
-            noteDiv.className = "booked-note";
-            noteDiv.textContent = `ملاحظة: ${booking.note}`;
-            infoBox.appendChild(noteDiv);
-          }
-          card.appendChild(infoBox);
-
-          if (isAdmin) {
-            const actions = document.createElement("div");
-            actions.className = "admin-card-actions";
-
-            const editBtn = document.createElement("button");
-            editBtn.type = "button";
-            editBtn.className = "btn btn-outline btn-sm";
-            editBtn.textContent = "✏️ تعديل الأسماء";
-            editBtn.onclick = () => openBookingModal(topic, booking);
-
-            const cancelBtn = document.createElement("button");
-            cancelBtn.type = "button";
-            cancelBtn.className = "btn btn-danger btn-sm";
-            cancelBtn.textContent = "🔓 إلغاء الحجز";
-            cancelBtn.onclick = () => handleAdminCancel(topic);
-
-            actions.append(editBtn, cancelBtn);
-            card.appendChild(actions);
-          }
-        } else {
-          const bookBtn = document.createElement("button");
-          bookBtn.type = "button";
-          bookBtn.className = "btn btn-primary";
-          bookBtn.textContent = "اختيار وحجز هذا العنوان";
-          bookBtn.onclick = () => openBookingModal(topic, null);
-          card.appendChild(bookBtn);
-        }
-
-        topicsGrid.appendChild(card);
-      }
-
-      emptyState.classList.toggle("show", visibleCount === 0);
-    }
-
-    // =========================================================================
-    // Booking & Edit Flow
-    // =========================================================================
-    function openBookingModal(topic, existingBooking = null) {
-      selectedTopicId = topic.id;
-      isEditingMode = Boolean(existingBooking);
-      modalActionTitle.textContent = isEditingMode ? "✏️ تعديل بيانات الفريق" : "📝 حجز عنوان التقرير";
-      submitBookingBtn.textContent = isEditingMode ? "حفظ التعديلات" : "تأكيد وحجز العنوان";
-      modalTopicNum.textContent = `مقترح #${topic.id}`;
-      modalTopicTitle.textContent = topic.title;
-
-      bookingForm.reset();
-      if (existingBooking) {
-        student1Input.value = existingBooking.students?.[0] || "";
-        student2Input.value = existingBooking.students?.[1] || "";
-        student3Input.value = existingBooking.students?.[2] || "";
-        groupNoteInput.value = existingBooking.note || "";
-      }
-      formError.classList.remove("show");
-      bookingModal.classList.add("show");
-      setTimeout(() => student1Input.focus(), 100);
-    }
-
-    function closeBookingModalFn() {
-      bookingModal.classList.remove("show");
-      selectedTopicId = null;
-      isEditingMode = false;
-    }
-
-    function showFormError(msg) {
-      formError.textContent = msg;
-      formError.classList.add("show");
-    }
-
-    bookingForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      formError.classList.remove("show");
-
-      const s1 = cleanName(student1Input.value);
-      const s2 = cleanName(student2Input.value);
-      const s3 = cleanName(student3Input.value);
-      const note = cleanName(groupNoteInput.value);
-
-      if (!isValidFullName(s1) || !isValidFullName(s2) || !isValidFullName(s3)) {
-        showFormError("يرجى كتابة الاسم الثنائي أو الثلاثي الكامل لكل طالب من الطلاب الثلاثة.");
-        return;
-      }
-
-      const normList = [s1, s2, s3].map(normalizeArabic);
-      if (new Set(normList).size !== 3) {
-        showFormError("لا يمكن تكرار نفس اسم الطالب داخل الفريق! يجب أن يكون الفريق من 3 طلاب مختلفين.");
-        return;
-      }
-
-      for (const [key, b] of Object.entries(bookings)) {
-        if (isEditingMode && key === `topic_${selectedTopicId}`) continue;
-        if (!b || !Array.isArray(b.students)) continue;
-        for (const existingName of b.students) {
-          const matchIdx = normList.indexOf(normalizeArabic(existingName));
-          if (matchIdx !== -1) {
-            const topicNum = key.replace("topic_", "");
-            showFormError(`الطالب "${[s1, s2, s3][matchIdx]}" مسجل مسبقاً في (مقترح #${topicNum}). لا يمكن للطالب حجز أكثر من عنوان.`);
-            return;
-          }
-        }
-      }
-
-      const topic = TOPICS.find((t) => t.id === selectedTopicId);
-      if (!topic) return;
-
-      submitBookingBtn.disabled = true;
-      submitBookingBtn.textContent = isEditingMode ? "جاري الحفظ..." : "جاري تأكيد الحجز...";
-
-      try {
-        if (isEditingMode) {
-          const existing = bookings[`topic_${topic.id}`] || {};
-          await storageAdapter.updateBooking(topic.id, {
-            students: [s1, s2, s3],
-            note: note || "",
-            bookedAt: existing.bookedAt || new Date().toISOString()
-          });
-          closeBookingModalFn();
-          showToast(`تم تعديل بيانات (مقترح #${topic.id}) بنجاح!`, "success");
-        } else {
-          const payload = {
-            students: [s1, s2, s3],
-            note: note || "",
-            bookedAt: new Date().toISOString()
-          };
-          const res = await storageAdapter.bookTopic(topic.id, payload);
-          if (!res.ok) {
-            showFormError("عذراً! سبقكم فريق آخر بحجز هذا العنوان قبل لحظات. يرجى اختيار عنوان آخر متاح.");
-            return;
-          }
-          localStorage.setItem(MY_BOOKING_KEY, String(topic.id));
-          closeBookingModalFn();
-          showReceipt(topic, payload);
-          showToast("تم حجز العنوان باسم فريقكم بنجاح!", "success");
-        }
-      } catch (err) {
-        console.error(err);
-        showFormError("حدث خطأ أثناء الاتصال. يرجى المحاولة مرة أخرى.");
-      } finally {
-        submitBookingBtn.disabled = false;
-        submitBookingBtn.textContent = isEditingMode ? "حفظ التعديلات" : "تأكيد وحجز العنوان";
-      }
-    });
-
-    function showReceipt(topic, payload) {
-      if (!topic || !payload) return;
-      receiptText.textContent =
-        `📌 رقم المقترح: #${topic.id}\n` +
-        `📖 العنوان: ${topic.title}\n` +
-        `👥 أعضاء الفريق:\n` +
-        `   1. ${payload.students[0]}\n` +
-        `   2. ${payload.students[1]}\n` +
-        `   3. ${payload.students[2]}\n` +
-        (payload.note ? `📝 ملاحظة: ${payload.note}\n` : "") +
-        `⏰ وقت التسجيل: ${formatTimeLatin(payload.bookedAt)}`;
-      receiptModal.classList.add("show");
-    }
-
-    $("copyReceiptBtn").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(receiptText.textContent);
-        showToast("تم نسخ تفاصيل الحجز!", "success");
-      } catch {
-        showToast("يرجى تحديد النص ونسخه يدوياً.", "error");
-      }
-    });
-
-    // =========================================================================
-    // Admin Controls
-    // =========================================================================
-    adminBtn.addEventListener("click", () => {
-      if (isAdmin) {
-        adminToolbar.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-      adminPinForm.reset();
-      pinError.classList.remove("show");
-      adminPinModal.classList.add("show");
-      setTimeout(() => adminPinInput.focus(), 100);
-    });
-
-    adminPinForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      if (adminPinInput.value === ADMIN_PIN) {
-        isAdmin = true;
-        adminPinModal.classList.remove("show");
-        adminToolbar.classList.add("show");
-        adminBtn.textContent = "🔓 وضع الإدارة مفعّل";
-        render();
-        showToast("تم تفعيل لوحة ممثل الدفعة", "success");
-      } else {
-        pinError.textContent = "الرمز السري غير صحيح!";
-        pinError.classList.add("show");
-      }
-    });
-
-    $("exitAdminBtn").addEventListener("click", () => {
-      isAdmin = false;
-      adminToolbar.classList.remove("show");
-      adminBtn.textContent = "🔐 إدارة ممثل الدفعة";
-      render();
-    });
-
-    async function handleAdminCancel(topic) {
-      const ok = await customConfirm("إلغاء الحجز", `هل أنت متأكد من إلغاء حجز (مقترح #${topic.id}) وإتاحته للطلاب مرة أخرى؟`);
-      if (!ok) return;
-      try {
-        await storageAdapter.cancelBooking(topic.id);
-        showToast(`تم إلغاء حجز مقترح #${topic.id}.`, "success");
-      } catch {
-        showToast("فشل إلغاء الحجز، حاول مجدداً.", "error");
-      }
-    }
-
-    $("resetAllBtn").addEventListener("click", async () => {
-      const ok = await customConfirm("⚠️ تحذير: تصفير جميع الحجوزات", "سيتم مسح جميع حجوزات الفرق الـ 22 نهائياً! هل أنت متأكد؟");
-      if (!ok) return;
-      try {
-        await storageAdapter.resetAll();
-        localStorage.removeItem(MY_BOOKING_KEY);
-        showToast("تم تصفير جميع العناوين بنجاح.", "success");
-      } catch {
-        showToast("حدث خطأ أثناء التصفير.", "error");
-      }
-    });
-
-    $("exportExcelBtn").addEventListener("click", exportStyledExcel);
-
-    $("copyAllBtn").addEventListener("click", async () => {
-      const lines = ["📊 *قائمة توزيع تقارير المرحلة الأولى:*", ""];
-      for (const topic of TOPICS) {
-        const b = bookings[`topic_${topic.id}`];
-        if (b) {
-          lines.push(`*${topic.id}. ${topic.title}*`);
-          lines.push(`   ✅ الفريق: ${b.students.join(" - ")}${b.note ? ` (${b.note})` : ""}`);
-        } else {
-          lines.push(`${topic.id}. ${topic.title} — ⬜ (متاح)`);
-        }
-      }
-      try {
-        await navigator.clipboard.writeText(lines.join("\n"));
-        showToast("تم نسخ التقرير النصي الكامل!", "success");
-      } catch {
-        showToast("تعذر النسخ التلقائي.", "error");
-      }
-    });
-
-    // Events
-    searchInput.addEventListener("input", (e) => { searchQuery = e.target.value; render(); });
-    filterButtons.addEventListener("click", (e) => {
-      const btn = e.target.closest(".filter-btn");
-      if (!btn) return;
-      document.querySelectorAll(".filter-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      currentFilter = btn.dataset.filter;
-      render();
-    });
-
-    $("closeBookingModal").onclick = closeBookingModalFn;
-    $("cancelBookingBtn").onclick = closeBookingModalFn;
-    $("closeReceiptModal").onclick = () => receiptModal.classList.remove("show");
-    $("closePinModal").onclick = () => adminPinModal.classList.remove("show");
-    [bookingModal, receiptModal, adminPinModal].forEach((ov) => {
-      ov.addEventListener("click", (e) => { if (e.target === ov) ov.classList.remove("show"); });
-    });
-
-    // Init
-    async function init() {
-      if (FIREBASE_DB_URL.trim().startsWith("https://")) {
-        try {
-          storageAdapter = await createFirebaseAdapter(FIREBASE_DB_URL);
-          modeBanner.textContent = "🟢 متصل مباشر — جميع الحجوزات تتحدث لحظياً لدى الدفعة.";
-          modeBanner.className = "status-banner show live";
-        } catch {
-          storageAdapter = createLocalAdapter();
-          modeBanner.textContent = "⚠️ تعذر الاتصال بـ Firebase، تم التحويل لوضع التجربة المحلي.";
-          modeBanner.className = "status-banner show";
-        }
-      } else {
-        storageAdapter = createLocalAdapter();
-        modeBanner.textContent = "🧪 وضع التجربة المحلي: أضف رابط Firebase في الكود قبل النشر للدفعة.";
-        modeBanner.className = "status-banner show";
-      }
-
-      storageAdapter.subscribe((data) => {
-        bookings = data || {};
-        render();
-      });
-    }
-
-    init();
-  </script>
+  <!-- Create new round modal -->
+  <div id="newRoundModal" class="modal-backdrop" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="newRoundModalTitle">
+      <div class="modal-header">
+        <h2 id="newRoundModalTitle" class="modal-title">إنشاء جولة جديدة</h2>
+        <button id="newRoundModalClose" type="button" class="btn btn-icon modal-close" aria-label="إغلاق">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="newRoundForm" novalidate>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="newRoundTitle" class="field-label">عنوان الجولة <span class="required-mark">*</span></label>
+              <input id="newRoundTitle" type="text" class="input" maxlength="120" placeholder="مثال: بحوث الفصل الأول" autocomplete="off">
+            </div>
+            <div class="form-group">
+              <label for="newRoundCourse" class="field-label">اسم المادة <span class="required-mark">*</span></label>
+              <input id="newRoundCourse" type="text" class="input" maxlength="120" placeholder="مثال: هندسة البرمجيات" autocomplete="off">
+            </div>
+          </div>
+
+          <div class="form-grid form-grid-3">
+            <div class="form-group">
+              <label for="newRoundTeamSize" class="field-label">حجم الفريق</label>
+              <select id="newRoundTeamSize" class="select">
+                <option value="1">1 — طالب واحد</option>
+                <option value="2">2 — طالبان</option>
+                <option value="3" selected>3 — ثلاثة طلاب</option>
+                <option value="4">4 — أربعة طلاب</option>
+                <option value="5">5 — خمسة طلاب</option>
+                <option value="6">6 — ستة طلاب</option>
+              </select>
+            </div>
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input id="newRoundAllowNote" type="checkbox" checked>
+                <span>السماح بالملاحظة / الشعبة</span>
+              </label>
+              <label class="checkbox-label">
+                <input id="newRoundNoteRequired" type="checkbox">
+                <span>الملاحظة إلزامية</span>
+              </label>
+            </div>
+            <div class="form-group checkbox-group">
+              <label class="checkbox-label">
+                <input id="newRoundSetActive" type="checkbox" checked>
+                <span>تعيينها كجولة نشطة</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="newRoundTopicsInput" class="field-label">قائمة المواضيع (لصق ذكي) <span class="required-mark">*</span></label>
+            <p class="field-hint">الصق قائمة المواضيع كما هي من ملف PDF أو Word؛ سيتم تنظيف الترقيم والرموز تلقائيًا (مثل: 1.، 12 -، •، *، ١.) مع الحفاظ على النص الداخلي.</p>
+            <textarea id="newRoundTopicsInput" class="input textarea topics-textarea" rows="8" placeholder="1. أثر الذكاء الاصطناعي في التعليم&#10;2- أمن معلومات إنترنت الأشياء&#10;• بناء تطبيق ويب متجاوب"></textarea>
+          </div>
+
+          <div class="bulk-preview" aria-live="polite">
+            <div class="bulk-preview-head">
+              <h3>معاينة المواضيع المحللة</h3>
+              <span id="bulkPreviewCount" class="count-badge">0 موضوع</span>
+            </div>
+            <ol id="bulkPreviewList" class="bulk-preview-list"></ol>
+            <p id="bulkPreviewEmpty" class="field-hint">لم يتم التعرف على أي موضوع بعد.</p>
+          </div>
+
+          <p id="newRoundError" class="form-error" role="alert" hidden></p>
+
+          <div class="modal-actions">
+            <button id="newRoundCancelBtn" type="button" class="btn btn-ghost">إلغاء</button>
+            <button id="newRoundSubmitBtn" type="submit" class="btn btn-primary">إنشاء الجولة</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom confirm modal (replaces native confirm) -->
+  <div id="confirmModal" class="modal-backdrop modal-backdrop-top" hidden>
+    <div class="modal-box" role="alertdialog" aria-modal="true" aria-labelledby="confirmModalTitle" aria-describedby="confirmModalMessage">
+      <div class="modal-header">
+        <h2 id="confirmModalTitle" class="modal-title">تأكيد الإجراء</h2>
+        <button id="confirmModalClose" type="button" class="btn btn-icon modal-close" aria-label="إلغاء">✕</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmModalMessage" class="confirm-message"></p>
+        <div class="modal-actions">
+          <button id="confirmCancelBtn" type="button" class="btn btn-ghost">إلغاء</button>
+          <button id="confirmAcceptBtn" type="button" class="btn btn-danger">تأكيد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript-warning">هذه البوابة تتطلب تشغيل JavaScript لعرض الجولات وإدارة الحجوزات.</div>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>

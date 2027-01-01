@@ -1,0 +1,34 @@
+# Product Specification — Class Research & Report Booking Portal
+
+## 1. Vision & Goal
+A lightweight, mobile-first, real-time web portal for managing weekly and semesterly university research/report topic bookings for a Computer Techniques Engineering cohort over 4 academic years.
+Hosted 100% free on GitHub Pages with Google Firebase as BaaS.
+
+## 2. User Roles
+### A. Student (Unauthenticated / Frictionless)
+- Opens the site via mobile or desktop without creating an account.
+- Views the currently active research round (or browses archived past rounds in read-only mode).
+- Switches between **Card View** (mobile-friendly) and **Compact Table View**.
+- Searches/filters by topic number, title, or student name.
+- Books an available topic by entering `teamSize` student names (`1` to `6`) + optional/required section/note.
+- Sees a **Pre-Submit Confirmation Step** to verify spelling before locking the slot.
+- Receives a copyable **Booking Receipt** and sees a persistent "My Booking" banner on return.
+
+### B. Class Representative / Admin (Authenticated via Firebase Auth)
+- Logs in securely using Email & Password (no secrets stored in client source code).
+- **Dynamic Round Management (Zero Code Edits):**
+  - Create a new round from the UI: Course Name, Title, `teamSize` (1..6), `allowNote`, `noteRequired`.
+  - **Smart Bulk Topic Paste:** Paste messy numbered/bulleted lists from PDFs (`1. `, `2- `, `• `) and auto-parse into clean numbered topics.
+  - Set any round as the **Active Round**.
+  - **Lock / Unlock** the active round at any time (enforced server-side).
+  - Move completed rounds to **Archive** (read-only history).
+- **Booking Moderation:** Edit student names/notes on existing bookings, cancel a booking, or reset a specific round.
+- **Official Academic Exports:**
+  - Export a styled, RTL, multi-column `.xlsx` Excel file (zero CSV locale issues).
+  - **Print / Save as PDF (A4)** official report view with university/department header and hidden UI chrome.
+
+## 3. Non-Functional Requirements
+- **Language & Direction:** Arabic UI (`lang="ar" dir="rtl"`), clean mixed English/Arabic (`unicode-bidi: plaintext`).
+- **Theming:** Light & Dark mode toggle persisted in `localStorage`.
+- **Performance:** Instant first paint (<100ms), zero heavy frontend frameworks or bundlers.
+- **Concurrency:** Atomic Firebase transactions must guarantee zero double-bookings.

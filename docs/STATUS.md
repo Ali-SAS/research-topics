@@ -1,0 +1,48 @@
+# Project Status
+
+- **Current Phase:** Project complete (100%) — all milestones implemented, QA-audited, documented, and ready for deployment.
+- **Last Updated:** 2027-01-01
+- **Completed:**
+  - Product, Architecture, ADRs, and Roadmap documented.
+  - Milestone 1:
+    - `database.rules.json` with isolated `/platform` schema, admin-only writes, and guarded student booking writes.
+    - `js/config.js` with Arabic university metadata (customized by the user: `كلية الامام الكاظم` / `اقسام النجف الأشرف` / `قسم هندسة تقنيات الحاسوب`) and an empty `FIREBASE` config ready to fill.
+    - `js/utils.js`: `normalizeArabic`, `cleanName`, `isValidFullName`, `parseBulkTopics`, `validateBookingPayload`, `formatTimeLatin`, `topicIdForIndex`.
+    - `js/excel.js`: pure OOXML `.xlsx` generator using STORE ZIP + CRC32, RTL sheet view, frozen header, strict worksheet child order, dynamic `teamSize` 1..6 columns, optional note column, styled status cells, landscape A4 print setup.
+    - `tests/utils.test.mjs` and `tests/excel.test.mjs`.
+  - Milestone 2:
+    - `js/firebase-service.js` exporting `createStorageService(firebaseConfig)`.
+    - Live mode: dynamic Firebase JS SDK `10.13.1` imports, Auth email/password admin login, realtime subscriptions with working unsubscribes, atomic `runTransaction` booking, clean `PERMISSION_DENIED` mapping.
+    - Demo mode: LocalStorage adapter with first-boot seed (one Arabic round, `teamSize: 3`, 5 topics, 1 booking), multi-round CRUD, lock/archive, demo admin session (any valid email + non-empty password; no hardcoded secrets), reset/cancel/edit, cross-tab sync via `storage` events.
+    - Read normalization for Firebase integer-keyed objects (`topics`, `students`), optional admin booking override, and `tests/firebase-service.test.mjs`.
+  - Milestone 3:
+    - `index.html`: Arabic RTL entry point with university header, round switcher, stats/progress, live search & filters, card/table views, admin toolbar, booking/receipt/login/new-round/confirm modal boxes, toasts, and print-only formal report area.
+    - `css/style.css`: Cairo typography, refined slate neutrals (`#f8fafc` / `#0b1120`) and royal blue accent (`#2563eb`), Light/Dark themes, responsive card grid and compact table, `.modal-box` dialogs at `width: min(100%, 480px)` / `max-height: 92dvh` with `16px` inputs, A4 landscape print report (forced white/black, hidden chrome, `break-inside: avoid` rows).
+    - `js/app.js`: theme/view-mode persistence, subscription lifecycle that unsubscribes the previous round-booking listener before subscribing to the newly viewed round, student booking form → pre-submit review (`تعديل` / `تأكيد وإرسال`) → atomic submit → copyable receipt modal, persistent per-round "My Booking" banner, read-only handling for locked/archived/non-active rounds, demo-aware admin login, new-round creator with live Smart Bulk Paste preview/count, lock/unlock, archive/unarchive, set active, edit/cancel/reset with custom confirm modals, `.xlsx` export, Print/PDF, copy formatted list, sign out.
+    - UI safety: zero `innerHTML` usage, zero native `alert()`/`confirm()`/`prompt()` calls; dynamic content is created via `document.createElement` + `textContent`.
+  - Milestone 4 — Final QA & Release:
+    - `README.md` created with concise deployment steps: Firebase project + Realtime Database, Firebase Auth (Email/Password admin user + authorized domains), replacing `ADMIN_UID_HERE` and publishing `database.rules.json`, filling `js/config.js` (university metadata + public Firebase web config), GitHub Pages publishing, post-deployment smoke test, and local testing commands.
+    - Static audit: **150/150** static IDs match 1:1 between `index.html` and `js/app.js`; no duplicate IDs, no missing `label[for]` targets, no broken ARIA references, no unnamed interactive controls, no buttons without `type`, and no hardcoded secrets/credentials. `FIREBASE` placeholders remain empty; university metadata was customized by the user and its test now validates the Arabic metadata instead of hardcoded placeholder strings.
+    - Accessibility audit: language/direction set (`ar`/`rtl`), proper heading hierarchy, modal `dialog`/`alertdialog` roles with `aria-labelledby`/`aria-describedby`, labeled dynamic student inputs and form controls, Cairo inherited by inputs/selects/textareas/buttons, `prefers-reduced-motion` support. Fixed during audit: search input font raised from 15px to 16px (prevent iOS zoom); active filter count pill and dark-mode primary hover adjusted for stronger contrast.
+    - Edge-case browser QA (Local HTTP server): `teamSize` 1..6 with `allowNote` true/false created through the admin UI — student input counts, note visibility/required state, table headers, and stored round flags all matched; 360px viewport (iframe) verified in Light and Dark themes with **zero horizontal overflow** across cards, table (scrolls internally), empty state, and login/new-round/booking/receipt/confirm modal boxes; verified student booking on a teamSize 1 no-note round, receipt + My Booking persistence, no-rounds empty state + creating the first round, and a clean browser console (zero errors/warnings).
+    - Print report re-verified after final styling: hidden on screen, shown in `@media print`, A4 landscape `@page`, forced white paper/black text, print-only university header/title/course/export date/stats, full all-topic table, repeating table header, `break-inside: avoid` on rows; actual OS print dialog/PDF save remains a manual browser step.
+    - Tests: **57/57 passing** via `node --test`; `node --check` passes for all five JS files (`app.js`, `config.js`, `utils.js`, `excel.js`, `firebase-service.js`).
+- **Post-M4 enhancement — Permanent round deletion (`🗑️ حذف الجولة`):**
+  - `js/firebase-service.js`: `deleteRound(roundId)` requires admin auth (`PERMISSION_DENIED` when signed out) and returns `ROUND_NOT_FOUND` for missing rounds; removes both `roundsMeta[roundId]` and `roundBookings[roundId]` in Demo mode and via `remove()` on `platform/roundBookings/${roundId}` and `platform/roundsMeta/${roundId}` in live Firebase mode.
+  - Active-round fallback: deleting the active round switches `activeRoundId` to the newest remaining non-archived round, otherwise to any remaining round (even archived), otherwise `null`; subscribers are notified for metadata, bookings and active-round changes. Live mode keeps the fallback inside a transaction so a concurrent active-round change is preserved.
+  - Admin toolbar adds `adminDeleteRoundBtn` next to reset; the custom confirm modal shows round title, course, current bookings count, topics count, and the irreversible warning (`لا يمكن التراجع عن هذا الإجراء`). On confirm the app calls `deleteRound`, removes that round's receipt from `rp_my_bookings`, switches view to the active/first remaining round (or the zero-rounds empty state with `+ جولة جديدة` still accessible), and shows a success toast.
+  - Tests added to `tests/firebase-service.test.mjs` (unauthenticated rejection, missing round, inactive-round deletion, active fallback preferring non-archived, archived-only fallback, last-round deletion clearing active and allowing a fresh first round): **5 new tests, 57/57 total**.
+  - Browser QA via local HTTP server: verified button placement/text, cancel path, confirm warning text with title/course/bookings count, active-round fallback after deleting a round, success toast, localStorage receipt cleanup, deleting the last remaining round (zero rounds), zero console errors/warnings in that state, and creating a fresh first round from the zero-rounds empty state.
+- **Adapter result convention:**
+  - Mutations return `{ ok: true, ... }` or `{ ok: false, reason }`; `bookTopic` / `deleteRound` reasons include `ROUND_NOT_FOUND`, `ROUND_ARCHIVED`, `ROUND_LOCKED`, `SLOT_TAKEN`, `INVALID_PAYLOAD`, `PERMISSION_DENIED`.
+  - Adapter exposes `mode` (`'demo'` or `'firebase'`), `ready()`, `dispose()`, and `deleteRound(roundId)`; `bookTopic` accepts optional `{ adminOverride: true }` used only by the admin dashboard.
+- **Deployment-time user inputs (documented in `README.md`, intentionally not committed):**
+  - Real public Firebase config values in `js/config.js` (`FIREBASE` placeholders are empty; university metadata has already been customized).
+  - Real Firebase Auth UID replacing `ADMIN_UID_HERE` in `database.rules.json` before publishing rules.
+  - Firebase Auth authorized domains entry for the GitHub Pages domain.
+- **Known manual checks (environment-dependent, not code gaps):**
+  - Live Firebase mode requires a real project and credentials for end-to-end verification; automated tests cover the Demo Adapter and shared logic.
+  - OS print dialog/PDF save and clipboard permission prompts require real user interaction in the browser.
+  - Demo admin sign-in accepts any valid email + non-empty password by design and is for offline evaluation only.
+- **Next Action:**
+  - Deploy by following [README.md](../README.md); there are no remaining code milestones.
